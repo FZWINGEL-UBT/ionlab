@@ -1,0 +1,32 @@
+{
+    "Info": "Example Separator",
+    "Domain": "component",
+    "Type": "P2DSeparatorComponent",
+    "ConstructorInput": {
+        "grid": {
+            "Type": "Grid1D.equidistant",
+            "Args": {
+                "N": 15,
+                "L": "L_SEP"
+            }
+        }
+    },
+    "L_SEP": {
+        "Type": "const",
+        "Value": 84E-6,
+        "Unit": "m",
+        "Info": "Nominal thickness"
+    },
+    "eps_PM": {
+        "Type": "const",
+        "Value": 0.4095,
+        "Unit": "-",
+        "Info": "Nominal passive material volume fraction."
+    },
+    "beta": {
+        "Type": "const",
+        "Value": 2.3496,
+        "Unit": "-",
+        "Info": "Bruggemann coefficient. Fitted using a C-Rate test."
+    }
+}

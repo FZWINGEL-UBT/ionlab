@@ -1,0 +1,106 @@
+classdef TestPlan < handle
+    % TestPlan: Top-level protocol container for test steps/loops
+    properties
+        Name        % Name of the protocol
+        Description % Description or metadata
+        Steps       % Cell array of TestStep objects (can include LoopStep, CCStep, etc.)
+    end
+    methods
+        function obj = TestPlan(varargin)
+            % Parse name-value pairs
+            obj.Name = '';
+            obj.Description = '';
+            obj.Steps = {};
+            for k = 1:2:length(varargin)
+                if isprop(obj, varargin{k})
+                    obj.(varargin{k}) = varargin{k+1};
+                end
+            end
+        end
+        function disp(obj)
+            fprintf('TestPlan: %s\n', obj.Name);
+            fprintf('Description: %s\n', obj.Description);
+            fprintf('Number of Steps: %d\n', numel(obj.Steps));
+            for i = 1:numel(obj.Steps)
+                fprintf('  Step %d: %s\n', i, obj.Steps{i}.Name);
+            end
+        end
+        function allParams = getAllExecutionParams(obj, ecsys)
+            % Collect execution params for all steps
+            allParams = cell(1, numel(obj.Steps));
+            for i = 1:numel(obj.Steps)
+                allParams{i} = obj.Steps{i}.getExecutionParams(ecsys);
+            end
+        end
+        function exportToExcel(obj, filename)
+            if nargin < 2 || isempty(filename)
+                filename = [obj.Name '_TestPlan.xlsx']; % Default filename
+            end
+            % Create a table for TestPlan metadata
+            metadataTable = table({obj.Name}, {obj.Description}, 'VariableNames', {'Name', 'Description'});
+            % Create a table for TestSteps
+            stepData = {};
+            for i = 1:numel(obj.Steps)
+                stepData = obj.collectStepData(obj.Steps{i}, stepData, '');
+            end
+            % Convert stepData to table
+            stepsTable = cell2table(stepData, 'VariableNames', {'StepName', 'StepType', 'ParentStep', 'PropertyName', 'PropertyValue'});
+            % Write to Excel
+            writetable(metadataTable, filename, 'Sheet', 'Metadata');
+            writetable(stepsTable, filename, 'Sheet', 'Steps');
+        end
+
+        function stepData = collectStepData(obj, step, stepData, parentName)
+            % Helper function to collect step data recursively
+            stepData{end+1, 1} = step.Name;
+            stepData{end, 2} = step.getType();
+            stepData{end, 3} = parentName;
+            % Dynamically collect all properties of the step
+            props = properties(step);
+            for p = 1:numel(props)
+                stepData{end, 3+(p-1)*2+1} = props{p}; % Property name
+                stepData{end, 3+(p-1)*2+2} = step.(props{p}); % Property value
+            end
+            % Handle nested steps in LoopStep
+            if isa(step, 'LoopStep')
+                for j = 1:numel(step.Steps)
+                    stepData = obj.collectStepData(step.Steps{j}, stepData, step.Name);
+                end
+            end
+        end
+    end
+    methods (Static)
+        % Import TestPlan from Excel
+        function obj = importFromExcel(filename)
+            if nargin < 1 || isempty(filename)
+                error('Filename must be provided to import a TestPlan.');
+            end
+            % Read metadata
+            metadataTable = readtable(filename, 'Sheet', 'Metadata');
+            name = metadataTable.Name{1};
+            description = metadataTable.Description{1};
+            % Fix: Use dot indexing for table variables
+            name = metadataTable.Name(1);
+            description = metadataTable.Description(1);
+            % Read steps
+            stepsTable = readtable(filename, 'Sheet', 'Steps');
+            steps = cell(size(stepsTable, 1), 1);
+            for i = 1:size(stepsTable, 1)
+                stepName = stepsTable.StepName{i};
+                stepType = stepsTable.StepType{i};
+                % Create step objects based on type
+                switch lower(stepType)
+                    case 'ccstep'
+                        steps{i} = CCStep('Name', stepName);
+                    case 'cvstep'
+                        steps{i} = CVStep('Name', stepName);
+                    % Add more cases for other step types
+                    otherwise
+                        error('Unknown step type: %s', stepType);
+                end
+            end
+            % Create TestPlan object
+            obj = TestPlan(name, description, steps);
+        end
+    end
+end

@@ -1,0 +1,158 @@
+{
+    "Info": "Example Anode Electrode",
+    "Domain": "component",
+    "Type": "P2DElectrodeComponent",
+    "ConstructorInput": {
+        "side": "negative",
+        "gridElectrode": {
+            "Type": "Grid1D.equidistant",
+            "Args": {
+                "N": 10,
+                "L": "L_AM"
+            }
+        },        
+        "gridParticle": {
+            "Type": "Grid1D.equalVolumeSphere",
+            "Args": {
+                "N": 12,
+                "L": "R_AM"
+            }
+        }
+    },
+    "E0": {
+        "Type": "Equation",
+        "Name": "redlichKisterOCV",
+        "Args": {
+            "mu0": -13319.888518051932,
+            "coef_RK": [
+                -3482.22346932933,
+                4740.8097172387688,
+                696.9534743672707,
+                4908.2108810391283,
+                -14510.825198697405,
+                7990.8301570744416,
+                -2137.365979979355,
+                2032.6046559457609,
+                7326.9446905725554,
+                -7653.3369028617462,
+                9955.0118526083261,
+                -10093.619389899004,
+                3082.1408319682137,
+                -3008.8581089304544,
+                -11934.969718241768,
+                12664.274240231802,
+                -34603.656393724748,
+                35138.051330890616
+            ],
+            "T_E_ref": 298.15
+        }
+    },
+    "S0":{
+        "Type": "Equation",
+        "Name": "entropyPolynomial",
+        "Args": {
+            "pS": [
+                1.8814785713231631E+6,
+                -1.0353135426291687E+7,
+                2.4419728504808035E+7,
+                -3.2318696461064193E+7,
+                2.6378697833793413E+7,
+                -1.3738731840317355E+7,
+                4.5606654122182494E+6,
+                -932281.143233299,
+                108169.42408944666,
+                -6065.8869771233467,
+                113.11398382140361
+            ]}
+    },
+    "L_AM": {
+        "Type": "const",
+        "Value": 6.87146E-5
+    },
+    "R_AM": {
+        "Type": "const",
+        "Value": 5.75E-6
+    },
+    "f_r": {
+        "Type": "const",
+        "Value": 1
+    },
+    "c_max": {
+        "Type": "const",
+        "Value": 32392.450735498194
+    },
+    "eps_AM": {
+        "Type": "const",
+        "Value": 0.56019322542530681
+    },
+    "eps_PM": {
+        "Type": "const",
+        "Value": 0.043283781091948081
+    },
+    "solidPhaseDiffusionP2D": {
+        "Type": "PDEEquation",
+        "Name": "solidPhaseDiffusionP2D",
+        "Args": {
+            "Ds": {
+                "Type": "Equation",
+                "Name": "solidDiffusivity",
+                "Args": {
+                    "Ds0": {
+                        "Type": "Equation",
+                        "Name": "solidDiffusivityD0",
+                        "Args": {
+                            "p_cs": [0, 32392.450735498194],
+                            "p_Ds": [4.34123207440123E-15, 4.34123207440123E-15]
+                        }
+                    },
+                    "Ea_Ds": {
+                        "Type": "const",
+                        "Value": 34732.65488611086
+                    },
+                    "T_Ds_ref": {
+                        "Type": "const",
+                        "Value": 298.15
+                    }
+                }
+            }
+        }
+    },
+    "j_Li": {
+        "Type": "Equation",
+        "Name": "intercalationCurrentDensity",
+        "Args": {
+            "n": {
+                "Type": "const",
+                "Value": 1
+            },
+            "i0_ref": {
+                "Type": "const",
+                "Value": 9.4243741182574148
+            },
+            "Ea_int": {
+                "Type": "const",
+                "Value": 44572.419427467
+            },
+            "alpha_a": {
+                "Type": "const",
+                "Value": 0.40127170181375071
+            },
+            "T_int_ref": {
+                "Type": "const",
+                "Value": 297.2125
+            }
+        }
+    },
+    "C_DL": {
+        "Type": "const",
+        "Value": 0.15372128011173458
+    },
+    "beta": {
+        "Type": "const",
+        "Value": 3.4977283207758108
+    },
+    "sigma_s": {
+        "Type": "const",
+        "Value": 31.107286452479119
+    }
+}

@@ -1,0 +1,47 @@
+{
+    "SystemParameters": {
+        "Info": "PAT cell",
+        "Domain": "system",
+        "A_cell": {
+            "Type": "const",
+            "Value": 2.5447e-04,
+            "Unit": "m^2",
+            "Info": "Nominal Surface area"
+        }
+    },
+    "Components": {
+        "NegativeElectrode": {},
+        "PositiveElectrode": {},
+        "Separator": {},
+        "Electrolyte": {}
+    },
+    "Coupling": {
+        "Components": {
+            "Electrolyte": {
+                "gridNegative": "NegativeElectrode.gridSolidPotential",
+                "gridPositive": "PositiveElectrode.gridSolidPotential",
+                "gridSeparator": "Separator.gridSeparator"
+            }
+        }
+    },
+    "phi_e": {
+        "Type": "Equation",
+        "Name": "ElectrolytePotential",
+        "Expression": "@(x, param, PC, variables, input, i) (variables.A_solid + variables.A_elyte) \\ (-variables.b_eleyte - variables.A_solid*input.deltaPhi - variables.b_solid)",
+        "Description": "Solve the linear equation system for electrolyte potential",
+        "Variables": ["A_elyte", "A_solid", "b_eleyte", "b_solid"],
+        "Parameters": [],
+        "PhysicalConstants": [],
+        "EquationType": "algebraic"
+    },
+    "u_elyte": {
+        "Type": "Equation",
+        "Name": "InputForElectrolyte",
+        "Expression": "@(x, param, PC, variables, input, i) [input.T_amb;obj.component.NegativeElectrode.getElectrolyteProperties().eps_e]",
+        "Description": "Solve the linear equation system for electrolyte potential",
+        "Variables": [],
+        "Parameters": [],
+        "PhysicalConstants": [],
+        "EquationType": "algebraic"
+    }
+}

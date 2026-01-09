@@ -1,0 +1,127 @@
+Main
+15
+Ah[Ah]
+Ah-Step
+Climate-T
+i_ch_0.01
+i_ch_0.05
+i_ch_0.1
+i_ch_0.5c
+i_ch_2c
+i_dch_0.1
+t_count
+t_set1
+Aux1
+t-Set[h]
+t-Step[h]
+Wh[Wh]
+ 9 12
+0 0 
+1 0 Level    
+2 0 Label
+3 0 Command                              
+4 0 Parameter
+5 0 Termination
+6 0 Action
+7 0 Registration
+8 0 Comment
+0 1 1
+1 1     
+2 1 
+3 1 Start
+4 1 
+5 1 U>1UBatMax&t>1sþýU<1UBatMin&t>1sþýI>1IBatMax&t>1sþýI<1IBatMin&t>1s
+6 1 
+7 1 
+8 1 
+0 2 2
+1 2     
+2 2 
+3 2 Set-Temp
+4 2 T=25°C
+5 2 
+6 2 
+7 2 t=100sþýU=10mV
+8 2 
+0 3 3
+1 3     
+2 3 
+3 3 Pause
+4 3 
+5 3 t>30s
+6 3 
+7 3 t=10sþýU=10mV
+8 3 
+0 4 4
+1 4     
+2 4 
+3 4 Cycle-start
+4 4 
+5 4 
+6 4 
+7 4 
+8 4 
+0 5 5
+1 5        
+2 5 
+3 5 Charge
+4 5 I=0.1CA
+5 5 U>1UBatCh
+6 5 
+7 5 t=100sþýU=10mV
+8 5 
+0 6 6
+1 6        
+2 6 Q_CC
+3 6 Discharge
+4 6 I=1CA
+5 6 U<1UBatDch
+6 6 
+7 6 t=100sþýU=10mV
+8 6 
+0 7 7
+1 7     
+2 7 
+3 7 Cycle-end
+4 7 Count=4
+5 7 
+6 7 
+7 7 
+8 7 
+0 8 8
+1 8     
+2 8 Q_CV
+3 8 Discharge
+4 8 I=0.1CAþýU=1UBatDch
+5 8 t>10hþýI>-0.01CA&t>1s
+6 8 NextþýNext
+7 8 t=10sþýU=10mV
+8 8 
+0 9 9
+1 9     
+2 9 
+3 9 CalcOnce
+4 9 Q_tot_As=As_D[Q_CC]+As_D[Q_CV]
+5 9 
+6 9 
+7 9 
+8 9 
+0 10 10
+1 10     
+2 10 
+3 10 CalcOnce
+4 10 Q_tot_Ah=Q_tot_As/3600
+5 10 
+6 10 
+7 10 
+8 10 
+0 11 11
+1 11     
+2 11 
+3 11 CalcOnce
+4 11 Q_tot_20=Q_tot_As/5
+5 11 
+6 11 
+7 11 
+8 11 
+

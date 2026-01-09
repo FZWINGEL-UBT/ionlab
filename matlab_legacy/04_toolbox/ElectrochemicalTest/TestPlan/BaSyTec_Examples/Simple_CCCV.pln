@@ -1,0 +1,123 @@
+Main
+66
+Ah[Ah]
+Ah-Charge
+Ah-Discharge
+Ah-Step
+Climate-T
+Cyc-Count
+DataFreqEnd
+DataFreqStart
+DateTime
+dq_ch_0_10
+dq_ch_0_100
+dq_ch_0_20
+dq_ch_0_30
+dq_ch_0_40
+dq_ch_0_50
+dq_ch_0_60
+dq_ch_0_70
+dq_ch_0_80
+dq_ch_0_90
+dq_ch_100_cv
+dq_dch_10
+dq_dch_10_0
+dq_dch_100_90
+dq_dch_20_10
+dq_dch_30_20
+dq_dch_50_40
+dq_dch_70_60
+dq_dch_80_70
+dq_dch_90_80
+i_amp_eis
+i_ch_0-02c
+i_ch_0-05c
+i_ch_0-1c
+i_ch_0-2c
+i_ch_0-5c
+i_dch_0-02c
+i_dch_0-05c
+i_dch_0-1c
+i_dch_0-2c
+i_dch_0-5c
+i_dch_2-0c
+i_dch_5-0c
+KanaAktivieren
+MesAmp
+MesBias
+MesMode
+MesTyp
+P[W]
+PeriodeGT
+PeriodeLT
+q_ch_100
+q_ch_100_cc
+q_tot_ah
+q_tot_as
+Rueckmeldung
+StepsGT
+StepsLT
+Aux1
+t-Set[h]
+t-Step[h]
+Urn
+Urp
+Wh[Wh]
+Wh-Charge
+Wh-Discharge
+Wh-Step
+ 9 6
+0 0 
+1 0 Level    
+2 0 Label
+3 0 Command                              
+4 0 Parameter
+5 0 Termination
+6 0 Action
+7 0 Registration
+8 0 Comment
+0 1 1
+1 1     
+2 1 
+3 1 Start
+4 1 
+5 1 U>1UBatMax&t>1sþýU<1UBatMin&t>1sþýI>1IBatMax&t>1sþýI<1IBatMin&t>1s
+6 1 
+7 1 
+8 1 
+0 2 2
+1 2     
+2 2 
+3 2 Set-Temp
+4 2 T=25°C
+5 2 
+6 2 
+7 2 t=5min
+8 2 Set 25 degree celsius
+0 3 3
+1 3     
+2 3 
+3 3 Pause
+4 3 
+5 3 t>5h
+6 3 
+7 3 t=5min
+8 3 
+0 4 4
+1 4     
+2 4 
+3 4 Charge
+4 4 I=0.05CA
+5 4 U>1UBatCh
+6 4 
+7 4 t=10sþýU=10mV
+8 4 CCCV low C rate charge
+0 5 5
+1 5     
+2 5 
+3 5 Charge
+4 5 I=0.05CAþýU=1UBatCh
+5 5 t>10hþýI<0.02CA&t>1s
+6 5 NextþýNext
+7 5 t=10sþýU=10mV
+8 5 
