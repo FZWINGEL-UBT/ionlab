@@ -47,6 +47,9 @@ def main():
                 controller.select(get_event)
             elif ev == "BACK":
                 controller.back()
+                controller.render()
+            elif ev == "CANCEL":
+                pass
             # Kein Event -> einfach weiter
     except KeyboardInterrupt:
         pass

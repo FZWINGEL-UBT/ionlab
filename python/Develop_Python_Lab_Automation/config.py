@@ -11,7 +11,7 @@ BTN_UP = 4
 BTN_DOWN = 23
 BTN_SELECT = 18
 BTN_BACK = 24
-BTN_Forwad = 12
+BTN_CANCEL = 12
 
 # Entprellzeit in Millisekunden
 DEBOUNCE_MS = 120
@@ -37,3 +37,9 @@ LED_NAMES = [f"LED {i+1}" for i in range(len(LED_PINS))]
 
 # LEDs meist "active high": HIGH=EIN, LOW=AUS
 LED_ACTIVE_LOW = False
+
+# Grundeinstellungen fuer Zahner kommunikation
+'Geraete sind definiert von 1 bis 4'
+Geraet= 1
+IP= "10.10.4.30"
+Speicher_Ort= "C:\\daten"
