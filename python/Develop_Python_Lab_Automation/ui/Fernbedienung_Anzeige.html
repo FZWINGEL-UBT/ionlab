@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Raspberry Pi - Live LCD Fernbedienung</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 30px; background-color: #f4f6f9; color: #333; }
+        .container { max-width: 380px; margin: auto; padding: 25px; background: white; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.15); }
+        h2 { margin-bottom: 15px; font-size: 22px; color: #222; }
+        .ip-field { padding: 10px; width: 85%; margin-bottom: 15px; font-size: 16px; text-align: center; border: 2px solid #ccc; border-radius: 6px; }
+        
+        /* Virtuelles LCD Display Design (HD44780 Look) */
+        .lcd-display {
+            background-color: #57b846;
+            color: #052205;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            font-size: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            border: 4px solid #333;
+            text-align: left;
+            min-height: 50px;
+            line-height: 1.4;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            white-space: pre-wrap; /* Erhält Zeilenumbrüche */
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .btn { display: inline-block; width: 130px; padding: 18px; margin: 8px; font-size: 16px; font-weight: bold;
+               background-color: #007BFF; color: white; border: none; border-radius: 8px; cursor: pointer; transition: background 0.2s; }
+        .btn:active { background-color: #0056b3; }
+        .nav-row { margin: 5px 0; }
+        .cancel { background-color: #DC3545; width: 280px; }
+        .cancel:active { background-color: #bd2130; }
+        .status-text { margin-top: 15px; font-size: 13px; color: #666; }
+    </style>
+    <script>
+        // Startet die dauerhafte Abfrage des LCD-Texts
+        setInterval(fetchLcdText, 1000);
+
+        function getPiIp() {
+            return document.getElementById('pi_ip').value.trim();
+        }
+
+        function sendEvent(buttonName) {
+            const piIp = getPiIp();
+            if(!piIp) { alert('Bitte zuerst die IP-Adresse eintragen!'); return; }
+            
+            fetch('http://' + piIp + ':8080/' + buttonName, { mode: 'no-cors' })
+            .then(() => {
+                // Nach dem Tastendruck sofort Text aktualisieren, damit es sich flüssig anfühlt
+                setTimeout(fetchLcdText, 100);
+            })
+            .catch(err => console.error(err));
+        }
+
+        function fetchLcdText() {
+            const piIp = getPiIp();
+            if(!piIp) return; // Keine IP -> Keine Abfrage
+            
+            fetch('http://' + piIp + ':8080/get_lcd')
+            .then(response => response.text())
+            .then(text => {
+                document.getElementById('lcd').innerText = text;
+                document.getElementById('status').innerText = "Verbindung aktiv. Letzter Abruf: " + new Date().toLocaleTimeString();
+                document.getElementById('status').style.color = "green";
+            })
+            .catch(err => {
+                document.getElementById('status').innerText = "Verbindung zum Pi verloren...";
+                document.getElementById('status').style.color = "red";
+            });
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h2>LCD Fernbedienung & Live-View</h2>
+        
+        <input type="text" id="pi_ip" class="ip-field" placeholder="Pi IP (z.B. 192.168.178.50)">
+        
+        <!-- Das virtuelle Display -->
+        <div id="lcd" class="lcd-display">Bitte IP eintragen...</div>
+        
+        <div class="nav-row">
+            <button class="btn" onclick="sendEvent('UP')">▲ UP</button>
+        </div>
+        <div class="nav-row">
+            <button class="btn" onclick="sendEvent('BACK')">◀ BACK</button>
+            <button class="btn" onclick="sendEvent('SELECT')">SELECT ▶</button>
+        </div>
+        <div class="nav-row">
+            <button class="btn" onclick="sendEvent('DOWN')">▼ DOWN</button>
+        </div>
+        <div class="nav-row" style="margin-top: 15px;">
+            <button class="btn cancel" onclick="sendEvent('CANCEL')">✖ CANCEL</button>
+        </div>
+        
+        <div id="status" class="status-text">Warte auf IP-Eingabe.</div>
+    </div>
+</body>
+</html>
