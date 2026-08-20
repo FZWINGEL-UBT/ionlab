@@ -1,0 +1,14 @@
+{
+    "IP": "10.10.10.10",
+    "speicherOrt": "d:\\Zahner\\Data",
+    "filename": "Wartungsmessung",
+    "Mode": "Pad4ModeVOLTAGE",
+    "Ampl": 1.0,
+    "bias": 0.0,
+    "lowfreq": 0.1,
+    "upperfreq": 1000.0,
+    "MesperLT": 10,
+    "StepsLT": 5,
+    "MesPerGT": 20,
+    "StepsGT": 10
+}

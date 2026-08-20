@@ -23,7 +23,7 @@ root_menu = MenuItem("Hauptmenü", children=[
     MenuItem("Info (Beispiel)", action=show_info),
 
     MenuItem("Zahna Programm", action=zahner_Programm),
-    MenuItem("Zahna Test", action=program2),
+    MenuItem("Zahna Wartung", action=program2),
 
     MenuItem("Output Test", children=[
         MenuItem("Relais", children=[
@@ -31,6 +31,7 @@ root_menu = MenuItem("Hauptmenü", children=[
             MenuItem("Alle Relais EIN",  action=relays_all_on_action),
             MenuItem("Alle Relais AUS",  action=relays_all_off_action),
             MenuItem("Sequenz-Test",     action=relays_sequence_test),
+            MenuItem("LED",    action=output_test_leds),
         ]),    
         MenuItem("LED", children=[
             MenuItem("Einzeltest", action=output_test_leds),
@@ -38,10 +39,10 @@ root_menu = MenuItem("Hauptmenü", children=[
         ]),
         MenuItem("Alles AUS", action=all_outputs_off),
     ]),    
-    MenuItem("Output Test_2", children=[
-        MenuItem("Relais", action=output_test_relays),
-        MenuItem("LED",    action=output_test_leds),
-    ]),
+    #MenuItem("Output Test_2", children=[
+    #    MenuItem("Relais", action=output_test_relays),
+    #    MenuItem("LED",    action=output_test_leds),
+    #]),
 
     MenuItem("Werkzeuge", children=[
         MenuItem("Zähler", action=sub_counter),

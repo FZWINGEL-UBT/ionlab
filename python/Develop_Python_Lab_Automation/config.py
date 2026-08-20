@@ -23,7 +23,7 @@ START_SCREEN_SEC = 1.5
 # --- NEU: Ausgänge ---
 
 # 8 Relais-Pins (BCM) – BEISPIEL! An deine Verkabelung anpassen.
-RELAY_PINS = [15, 6, 13, 19, 26, 16, 20, 21]
+RELAY_PINS = [5, 6, 13, 19, 26, 16, 20, 21]
 
 # Names (optional – Anzeige im Menü)
 RELAY_NAMES = [f"Relais {i+1}" for i in range(len(RELAY_PINS))]
@@ -41,5 +41,5 @@ LED_ACTIVE_LOW = False
 # Grundeinstellungen fuer Zahner kommunikation
 'Geraete sind definiert von 1 bis 4'
 Geraet= 1
-IP= "10.10.4.30"
+IP= "10.10.10.30"
 Speicher_Ort= "C:\\daten"

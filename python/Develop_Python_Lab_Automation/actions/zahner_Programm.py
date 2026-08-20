@@ -28,21 +28,6 @@ def _prompt_pc_active(lcd, get_event):
             return True
         if ev in ("BACK", "CANCEL"):
             return False
-def _readData(lcd, get_event):
-    """Programmspezifische Abfrage: PC-Software aktiv? SELECT=OK, BACK/CANCEL=Abbruch."""
-    lcd.clear()
-    lcd.text("Sollen alte Daten", 1)
-    lcd.text("geladen werden ", 2)
-    lcd.text("Dann OK betätigen", 3)
-    lcd.text("SELECT=OK  BACK<-", 4)
-    while True:
-        ev = get_event(timeout=0.2)
-        if ev == "SELECT":
-            #Abfrage bezüglich sicher oder nicht...
-            #Ausgabe des Datums zur Prüfung....
-            return True
-        if ev in ("BACK", "CANCEL"):
-            return False
 
 def zahner_Programm(lcd, get_event):
     # IO-Sicherheitszustand
@@ -60,8 +45,9 @@ def zahner_Programm(lcd, get_event):
         return
     
     while True:
-        leseData=_readData(lcd, get_event)
-        ergebnis=main_function(lcd, get_event, leseData)
+        #leseData=_readData(lcd, get_event)
+        #ergebnis=main_function(lcd, get_event, leseData)
+        ergebnis=main_function(lcd, get_event)
         
         if ergebnis==1:
             lcd.clear()

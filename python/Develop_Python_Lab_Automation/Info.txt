@@ -1,0 +1,10 @@
+V1 Der Zahnersteuerung.
+Steuerung rein über die Tasten der ZRCU.
+Steuerunng mittels webinterface möglich.
+
+Entahltenen Funktionen:
+	1. Infoanzeige
+	2. Timer , Zähler
+	3. Ansteuerung des IO zu Testzwecken oder für eine direckte messung
+	4. Wartungsmessung für Testzelle
+		Die wartung_config.json muss in Homeverzeichnis liegen

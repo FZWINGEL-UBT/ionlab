@@ -1,20 +1,26 @@
-
 # -*- coding: utf-8 -*-
 # Angepasste Version der V1 zusätzliche Erweiterung mir HTML Anzeige
-# lcd_menu_1.py
+# Ausbessern der bedienung am Gerät. hier bibt es bei der Vorgängerversion eine Problem
+# lcd_menu_3.py
 #
 #
-# -*- coding: utf-8 -*-
 """Menüklassen: MenuItem und MenuController für 20x4 LCD."""
 
+import threading
+import time
 from typing import Callable, List, Optional
 from config import LCD_COLS, LCD_ROWS
 
-# 1. HIER DEN IMPORT FÜR DAS WEB-LCD HINZUFÜGEN
+# Import für das Web-LCD
 from hardware.gpio_buttons import update_lcd_live_text
 
-# Globaler Zwischenspeicher für alle 4 Zeilen der Fernbedienung
+# Ein Thread-Lock verhindert, dass Display-Aktualisierungen das Programm zum Absturz bringen
+_lcd_lock = threading.Lock()
 _web_lcd_lines = ["", "", "", ""]
+
+# Zeitstempel für die Drosselung des Web-Updates (Rate Limiting)
+_last_web_update_time = 0.0
+_WEB_UPDATE_INTERVAL = 0.05  # Maximal alle 50ms ein Update ans Web senden
 
 class MenuItem:
     def __init__(self, title: str, action: Optional[Callable] = None, children: Optional[List['MenuItem']] = None):
@@ -33,32 +39,32 @@ class MenuController:
         self.selected = 0
         self.window_top = 0
         
-        # 2. AUTOMATISCHE ERWEITERUNG DES LCD-OBJEKTS (Monkey Patching)
-        # Wir klinken uns direkt in die '.text()'-Funktion deines Displays ein.
-        # Dadurch fängt das Webinterface JEDEN Text ab – auch aus der zahner_core.py!
+        # AUTOMATISCHE ERWEITERUNG DES LCD-OBJEKTS (Monkey Patching)
         if hasattr(lcd, 'text') and not hasattr(lcd, '_original_text'):
             lcd._original_text = lcd.text
             
             def hooked_text(text_str, row):
-                # Ruf den echten Display-Treiber auf (damit die Hardware es anzeigt)
-                lcd._original_text(text_str, row)
-
-
-                if 1 <= row <= 4:
-                    _web_lcd_lines[row - 1] = text_str
-                    # Alle 4 Zeilen sauber getrennt mit Zeilenumbruch übertragen
-                    combined = f"{_web_lcd_lines[0]}\n{_web_lcd_lines[1]}\n{_web_lcd_lines[2]}\n{_web_lcd_lines[3]}"
-                    update_lcd_live_text(_web_lcd_lines, combined)
-
+                global _last_web_update_time
                 
-                ## Aktualisiere den Text für das Webinterface (Zeilen 1 bis 4)
-                #if 1 <= row <= 4:
-                #    _web_lcd_lines[row - 1] = text_str
-                #    # Alle 4 Zeilen mit Zeilenumbruch an die HTML-Fernbedienung senden
-                #    update_lcd_live_text(
-                #        _web_lcd_lines[0], 
-                #        f"{_web_lcd_lines[1]}\n{_web_lcd_lines[2]}\n{_web_lcd_lines[3]}"
-                #    )
+                # 1. Sicherstellen, dass die Hardware die Anzeige immer fehlerfrei aufbaut
+                try:
+                    lcd._original_text(text_str, row)
+                except Exception as e:
+                    print(f"[LCD-Hardware-Fehler]: {e}")
+
+                # 2. Text zeilensicher für das Webinterface im Cache speichern
+                if 1 <= row <= 4:
+                    with _lcd_lock:
+                        _web_lcd_lines[row - 1] = str(text_str)
+                        lines_snapshot = list(_web_lcd_lines)
+                    
+                    # 3. Rate-Limiting: Nur updaten, wenn das letzte Update länger als 50ms her ist
+                    # ODER wenn es die letzte Zeile (Zeile 4) ist, um Vollständigkeit zu garantieren.
+                    current_time = time.time()
+                    if (current_time - _last_web_update_time >= _WEB_UPDATE_INTERVAL) or (row == 4):
+                        _last_web_update_time = current_time
+                        combined = "\n".join(lines_snapshot)
+                        update_lcd_live_text(lines_snapshot, combined_text=combined)
             
             # Ersetze die originale Funktion durch unsere erweiterte Version
             lcd.text = hooked_text
@@ -90,8 +96,7 @@ class MenuController:
             self.window_top = max_top
 
     def render(self):
-        """Aktuelles Menü auf LCD zeichnen."""
-        self.lcd.clear()
+        """Aktuelles Menü auf LCD zeichnen (optimiert ohne clear)."""
         items = self.current_items()
         n = len(items)
 
@@ -104,17 +109,22 @@ class MenuController:
             else:
                 # Header-Hinweis in erster Leerzeile
                 line = ("> " + self.current_title())[:LCD_COLS] if row == 0 else ""
+            
+            # Fülle die Zeile mit Leerzeichen auf LCD_COLS auf, um Reste alten Textes zu löschen ("Smart Padding")
+            line = line.ljust(LCD_COLS)
+            
+            # Schreibt direkt auf das Display (Löst automatisch den gedrosselten Hook aus)
             self.lcd.text(line, row + 1)
 
     def go_down(self):
         self.selected += 1
         self.clamp_selection()
-        self.render() # Wichtig: Damit die Selektion direkt neu gezeichnet wird
+        self.render()
 
     def go_up(self):
         self.selected -= 1
         self.clamp_selection()
-        self.render() # Wichtig: Damit die Selektion direkt neu gezeichnet wird
+        self.render()
 
     def back(self):
         if len(self.path) > 1:
