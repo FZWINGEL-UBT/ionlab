@@ -10,5 +10,8 @@
     "MesperLT": 10,
     "StepsLT": 5,
     "MesPerGT": 20,
-    "StepsGT": 10
+    "StepsGT": 10,
+    "dummy_cell_id": "",
+    "reference_path": "",
+    "evidence_dir": "referenz_ergebnisse"
 }
