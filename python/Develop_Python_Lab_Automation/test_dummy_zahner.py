@@ -8,7 +8,9 @@ Gedacht für den Labor-PC mit der bestehenden Umgebung ``C:\\Users\\Labor_PC\\ca
 import argparse
 import json
 import logging
+import shutil
 import sys
+import time
 from pathlib import Path
 
 # Stellt sicher, dass `actions.thales_handler` unabhängig vom Arbeitsverzeichnis importierbar ist.
@@ -72,6 +74,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--mesper-gt", type=int, default=None, help="Periodenanzahl oberhalb Grenzfrequenz.")
     parser.add_argument("--steps-gt", type=int, default=None, help="Schritte/Dekade oberhalb Grenzfrequenz.")
     parser.add_argument(
+        "--copy-from",
+        type=Path,
+        default=None,
+        help="Optionaler Netzwerkpfad zum Remote-Ausgabeordner (z. B. \\\\10.10.10.30\\ZahnerData), um neue .ism-Dateien danach lokal zu kopieren.",
+    )
+    parser.add_argument(
+        "--local-dir",
+        type=Path,
+        default=APP_DIR / "messdaten",
+        help="Lokaler Zielordner für kopierte .ism-Dateien (Standard: ./messdaten).",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Gibt nur die verwendeten Parameter aus, ohne eine Thales-Verbindung aufzubauen.",
@@ -112,7 +126,25 @@ def build_params(args: argparse.Namespace) -> dict:
     return params
 
 
-def run_test(params: dict, dry_run: bool = False) -> int:
+def copy_new_ism_files(source_dir: Path, dest_dir: Path, started_at: float) -> list[Path]:
+    """Kopiert nach Messstart entstandene .ism-Dateien vom Remote-Share lokal."""
+    if not source_dir.exists():
+        print(f"WARNUNG: Netzwerkpfad nicht erreichbar: {source_dir}")
+        return []
+
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    copied = []
+    # 5 s Puffer gegen leichte Uhrabweichungen zwischen Labor-PC und Remote-PC
+    cutoff = started_at - 5.0
+    for ism_file in sorted(source_dir.glob("*.ism")):
+        if ism_file.stat().st_mtime >= cutoff:
+            target = dest_dir / ism_file.name
+            shutil.copy2(ism_file, target)
+            copied.append(target)
+    return copied
+
+
+def run_test(params: dict, dry_run: bool = False, copy_from: Path | None = None, local_dir: Path | None = None) -> int:
     print("Verwendete Messparameter:")
     print(json.dumps(params, indent=2))
 
@@ -136,12 +168,20 @@ def run_test(params: dict, dry_run: bool = False) -> int:
             print("FEHLER: Messparameter konnten nicht gesetzt werden.")
             return 1
 
+        started_at = time.time()
         print(f"Starte EIS-Messung (Dateiname: {params['filename']})...")
         if not handler.run_eis(params["filename"]):
             print("FEHLER: EIS-Messung fehlgeschlagen.")
             return 1
 
         print(f"Messung abgeschlossen. Ergebnis liegt auf {params['IP']} unter {params['speicherOrt']}.")
+        if copy_from is not None and local_dir is not None:
+            copied = copy_new_ism_files(copy_from, local_dir, started_at)
+            if copied:
+                for path in copied:
+                    print(f"Lokal kopiert: {path}")
+            else:
+                print(f"WARNUNG: Keine neuen .ism-Dateien in {copy_from} gefunden.")
         return 0
     finally:
         if connected:
@@ -156,7 +196,7 @@ def main() -> int:
     )
     args = parse_args()
     params = build_params(args)
-    return run_test(params, dry_run=args.dry_run)
+    return run_test(params, dry_run=args.dry_run, copy_from=args.copy_from, local_dir=args.local_dir)
 
 
 if __name__ == "__main__":
